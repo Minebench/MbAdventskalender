@@ -104,9 +104,10 @@ public final class MbAdventskalender extends JavaPlugin implements Listener {
         playerConfig.reloadConfig();
 
         retrievedDays.clear();
-        for (String key : playerConfig.getConfig().getConfigurationSection("players").getKeys(false)) {
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        for (String key : playerConfig.getConfig().getConfigurationSection("players." + currentYear).getKeys(false)) {
             try {
-                retrievedDays.putAll(UUID.fromString(key), playerConfig.getConfig().getIntegerList("players." + key));
+                retrievedDays.putAll(UUID.fromString(key), playerConfig.getConfig().getIntegerList("players." + currentYear + "." + key));
             } catch (IllegalArgumentException e) {
                 getLogger().log(Level.WARNING, key + " is not a valid player UUID in players.yml?");
             }
@@ -305,8 +306,9 @@ public final class MbAdventskalender extends JavaPlugin implements Listener {
     }
 
     private void giveRewards(HumanEntity player, int day) {
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
         retrievedDays.put(player.getUniqueId(), day);
-        playerConfig.getConfig().set("players." + player.getUniqueId(), new ArrayList<>(retrievedDays.get(player.getUniqueId())));
+        playerConfig.getConfig().set("players." + currentYear + "." + player.getUniqueId(), new ArrayList<>(retrievedDays.get(player.getUniqueId())));
         playerConfig.saveConfig();
 
         List<ItemStack> rewards = new ArrayList<>();
@@ -332,7 +334,6 @@ public final class MbAdventskalender extends JavaPlugin implements Listener {
             }
         }
 
-        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
         Replacer replacer = new Replacer().replace("year", String.valueOf(currentYear));
         rewards.stream().map(item -> {
             ItemStack clone = item.clone();
