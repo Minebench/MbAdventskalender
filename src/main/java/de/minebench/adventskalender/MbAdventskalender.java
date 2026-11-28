@@ -35,6 +35,7 @@ import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -105,11 +106,14 @@ public final class MbAdventskalender extends JavaPlugin implements Listener {
 
         retrievedDays.clear();
         int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-        for (String key : playerConfig.getConfig().getConfigurationSection("players." + currentYear).getKeys(false)) {
-            try {
-                retrievedDays.putAll(UUID.fromString(key), playerConfig.getConfig().getIntegerList("players." + currentYear + "." + key));
-            } catch (IllegalArgumentException e) {
-                getLogger().log(Level.WARNING, key + " is not a valid player UUID in players.yml?");
+        ConfigurationSection yearSection = playerConfig.getConfig().getConfigurationSection("players." + currentYear);
+        if (yearSection != null) {
+            for (String key : yearSection.getKeys(false)) {
+                try {
+                    retrievedDays.putAll(UUID.fromString(key), playerConfig.getConfig().getIntegerList("players." + currentYear + "." + key));
+                } catch (IllegalArgumentException e) {
+                    getLogger().log(Level.WARNING, key + " is not a valid player UUID in players.yml?");
+                }
             }
         }
 
